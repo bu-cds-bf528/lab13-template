@@ -243,16 +243,72 @@ have, but it also brings in the reference's limits.
 **In this analysis:** the Monaco immune reference (sorted human immune cell
 populations), with its broad labels.
 
+# Reference-based annotation with SingleR
+
+The call below is complete. It takes three inputs:
+
+- `test.data`: your cells' normalized expression, with genes in rows and cells in
+  columns
+- `ref.data`: the labelled reference. Here it's the Monaco immune reference, made
+  from sorted human immune cell populations.
+- `labels`: which label column of the reference to assign. Monaco has two:
+  `label.main` (broad types, such as "Neutrophils") and `label.fine` (subtypes).
+
 ```{r singler}
 library(celldex)
 library(SingleR)
 
-
 ref.data <- MonacoImmuneData()
 
-test_data <- GetAssayData(obj, layer = "data")
-predictions <- SingleR(test = test_data, ref = ref.data, labels = ref.data$label.main)
+test.data <- GetAssayData(obj, layer = "data")
+predictions <- SingleR(test = test.data, ref = ref.data, labels = ref.data$label.main)
 obj$cell_predictions <- predictions$labels
+```
+
+`predictions` holds more than the labels. Useful columns:
+
+- `predictions$labels`: the best label for each cell
+- `predictions$pruned.labels`: the same, but `NA` where SingleR wasn't
+  confident
+- `predictions$scores`: how similar each cell is to every reference label
+- `predictions$delta.next`: how far ahead the best label was of the second
+  best. Small values mean a near tie.
+
+## Explore the labels
+
+Use the chunks below to look more closely. Some questions to try:
+
+**Which labels can the reference assign at all?** A cell type that isn't in the
+reference can't be found; its cells get the closest label available.
+
+```{r singler-reference}
+# Hint: look at unique(ref.data$label.main) and unique(ref.data$label.fine)
+
+```
+
+**How do the labels compare with the clusters?** Does each cluster get one
+label, or several?
+
+```{r singler-vs-clusters}
+# Hint: table(Idents(obj), obj$cell_predictions)
+
+```
+
+**How confident is SingleR?** Which cells or labels are least certain?
+
+```{r singler-confidence}
+# Hint: plotScoreHeatmap(predictions), table(is.na(predictions$pruned.labels)),
+# or summary(predictions$delta.next)
+
+```
+
+**What changes with finer labels or a different reference?** Change one input
+to the call above and compare.
+
+```{r singler-explore}
+# Hint: change labels = to ref.data$label.fine, or try
+# ref = celldex::HumanPrimaryCellAtlasData() with its own labels
+
 ```
 
 ```{r singler-umap}

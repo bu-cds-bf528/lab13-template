@@ -27,6 +27,7 @@ These functions cover almost everything you will need: `VlnPlot()`,
 `prop.table()`.
 
 ```{r libraries}
+set.seed(42)
 library(Seurat)
 library(dplyr)
 library(ggplot2)
@@ -112,7 +113,10 @@ four datasets. Look at the counts as well as the proportions.
 
 Choose one cell type that differs between the single-cell and single-nucleus
 datasets, and find a published paper explaining why it might be recovered
-differently. Write your answer in the README.
+differently.
+
+
+
 
 ```{r session}
 sessionInfo()
